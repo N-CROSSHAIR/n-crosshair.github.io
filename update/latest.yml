@@ -1,6 +1,6 @@
 version: 1.0.2
 files:
-  - url: "https://github.com/N-CROSSHAIR/n-crosshair-desktop/releases/download/v1.0.2/N.CROSSHAIR.Setup.exe"
+  - url: "https://github.com/N-CROSSHAIR/n-crosshair.github.io/releases/download/v1.0.2/N.CROSSHAIR.Setup.exe"
     sha512: "f070fc482517c6362ccae98a72b3372dc75c72b91061877df9e36b3734efd149e87"
     sha2: "01b8731209f169184303fa4ec952323173d77da57f9af75e19ef31758881c429"
     size: 121489423
