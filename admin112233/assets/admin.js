@@ -1,5 +1,7 @@
 // N CROSSHAIR Admin Dashboard — vanilla JS SPA (CSP-safe: no inline handlers).
-const API = "https://iihlwsgtrrdrezgwiafb.supabase.co/functions/v1";`nconst SUPABASE_URL = "https://iihlwsgtrrdrezgwiafb.supabase.co";`nconst ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpaGx3c2d0cnJkcmV6Z3dpYWZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzA5MTUsImV4cCI6MjExMjE0NjkxNX0.o0yyQ50vQsIYoRK-vGiXUGM2qoIxnc_M2ZTl4VEM2lg";
+const API = "https://iihlwsgtrrdrezgwiafb.supabase.co/functions/v1";
+const SUPABASE_URL = "https://iihlwsgtrrdrezgwiafb.supabase.co";
+const ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpaGx3c2d0cnJkcmV6Z3dpYWZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzA5MTUsImV4cCI6MjExMjE0NjkxNX0.o0yyQ50vQsIYoRK-vGiXUGM2qoIxnc_M2ZTl4VEM2lg";
 const state = { view: "overview", devicesPage: 1, devicesQuery: {}, timer: null };
 
 const $ = (sel) => document.querySelector(sel);
@@ -84,7 +86,13 @@ function showApp() {
   startAutoRefresh();
 }
 
-async function checkSession() {`n  const token = sessionStorage.getItem("ncx_admin_token");`n  if (!token) { showLogin(); return; }`n  try {`n    await api("admin-auth");`n    showApp();`n  } catch (e) {
+async function checkSession() {
+  const token = sessionStorage.getItem("ncx_admin_token");
+  if (!token) { showLogin(); return; }
+  try {
+    await api("admin-auth");
+    showApp();
+  } catch (e) {
     if (e.status === 503) {
       toast("Backend not configured (DATABASE_URL / admin password).", true);
     }
@@ -98,7 +106,7 @@ async function doLogin(e) {
   const err = $("#login-error");
   err.hidden = true;
   btn.disabled = true;
-  btn.textContent = "Signing in�";
+  btn.textContent = "Signing in…";
   try {
     const email = $("#email") ? $("#email").value : "";
     const password = $("#password").value;
@@ -123,6 +131,7 @@ async function doLogin(e) {
 }
 
 async function doLogout() {
+  sessionStorage.removeItem("ncx_admin_token");
   try { await api("admin-auth", { method: "DELETE" }); } catch { /* ignore */ }
   stopAutoRefresh();
   showLogin();
