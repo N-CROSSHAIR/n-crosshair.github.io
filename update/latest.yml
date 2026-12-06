@@ -1,8 +1,8 @@
 version: 1.0.2
 files:
-  - url: "https://n-crosshair.netlify.app/downloads/N%20CROSSHAIR%20Setup.exe"
-    sha512: "1366db9f58db6b771085256d61965154444fb4167f82c40fed0cda1e8e7fe46d6d31e97eee65d243ccb7f5c826e0e59c3da29db4a686be352b47f44f5233dc46"
-    sha2: "b2a971489fd3149fcce8ad5971ef3160ff73910226f37f68b20d0d8ed0678c71"
-    size: 220457201
+  - url: "https://github.com/N-CROSSHAIR/n-crosshair-desktop/releases/download/v1.0.2/N.CROSSHAIR.Setup.exe"
+    sha512: "f070fc482517c6362ccae98a72b3372dc75c72b91061877df9e36b3734efd149e87"
+    sha2: "01b8731209f169184303fa4ec952323173d77da57f9af75e19ef31758881c429"
+    size: 121489423
 releaseName: "v1.0.2"
 releaseNotes: "N CROSSHAIR v1.0.2 — automatic update checking on startup, automatic background downloads with progress, SHA-512 verification, safe Restart & Install, improved update error handling and retry, and an installer update safety guard."
