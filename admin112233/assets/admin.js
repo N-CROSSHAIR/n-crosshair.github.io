@@ -1,5 +1,5 @@
 // N CROSSHAIR Admin Dashboard — vanilla JS SPA (CSP-safe: no inline handlers).
-const API = "https://iihlwsgtrrdrezgwiafb.supabase.co/functions/v1";
+const API = "https://iihlwsgtrrdrezgwiafb.supabase.co/functions/v1";`nconst SUPABASE_URL = "https://iihlwsgtrrdrezgwiafb.supabase.co";`nconst ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpaGx3c2d0cnJkcmV6Z3dpYWZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzA5MTUsImV4cCI6MjExMjE0NjkxNX0.o0yyQ50vQsIYoRK-vGiXUGM2qoIxnc_M2ZTl4VEM2lg";
 const state = { view: "overview", devicesPage: 1, devicesQuery: {}, timer: null };
 
 const $ = (sel) => document.querySelector(sel);
@@ -43,7 +43,7 @@ function relTime(iso) {
 async function api(path, opts = {}) {
   const res = await fetch(`${API}/${path}`, {
     credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (sessionStorage.getItem("ncx_admin_token") || ""), "apikey": ANON_KEY },
     ...opts,
   });
   let data = null;
@@ -84,11 +84,7 @@ function showApp() {
   startAutoRefresh();
 }
 
-async function checkSession() {
-  try {
-    await api("admin-auth");
-    showApp();
-  } catch (e) {
+async function checkSession() {`n  const token = sessionStorage.getItem("ncx_admin_token");`n  if (!token) { showLogin(); return; }`n  try {`n    await api("admin-auth");`n    showApp();`n  } catch (e) {
     if (e.status === 503) {
       toast("Backend not configured (DATABASE_URL / admin password).", true);
     }
@@ -102,13 +98,20 @@ async function doLogin(e) {
   const err = $("#login-error");
   err.hidden = true;
   btn.disabled = true;
-  btn.textContent = "Signing in…";
+  btn.textContent = "Signing in�";
   try {
-    await api("admin-auth", {
+    const email = $("#email") ? $("#email").value : "";
+    const password = $("#password").value;
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
       method: "POST",
-      body: JSON.stringify({ password: $("#password").value }),
+      headers: { "Content-Type": "application/json", "apikey": ANON_KEY },
+      body: JSON.stringify({ email, password }),
     });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) throw new Error(data.error_description || data.msg || "Login failed.");
+    sessionStorage.setItem("ncx_admin_token", data.access_token);
     $("#password").value = "";
+    await api("admin-auth");
     showApp();
   } catch (ex) {
     err.textContent = ex.message || "Login failed.";
