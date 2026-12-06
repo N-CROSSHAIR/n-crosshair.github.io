@@ -157,7 +157,7 @@ async function doLogin(e) {
     err.hidden = false;
     showDiagnostics([
       { label: "Stage", value: stage },
-      { label: "Endpoint", value: SUPABASE_URL + "/auth/v1/token" },
+      { label: "Endpoint", value: stage.includes("admin-auth") ? API + "/admin-auth" : SUPABASE_URL + "/auth/v1/token" },
       { label: "Error", value: (ex.name || "Error") + ": " + msg },
       { label: "HTTP Status", value: ex.status || "N/A (network/CORS)" },
     ]);
