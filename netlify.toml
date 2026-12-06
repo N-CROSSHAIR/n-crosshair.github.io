@@ -1,0 +1,20 @@
+# N CROSSHAIR — Netlify configuration
+# The publish directory is this folder (static site). Functions live in
+# netlify/functions and are bundled with esbuild.
+
+[build]
+  publish = "."
+  # No build step: this is a pre-built static site deployed via the Netlify CLI.
+  # Functions are bundled from the local node_modules at deploy time.
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/admin112233/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-store"

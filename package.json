@@ -1,0 +1,16 @@
+{
+  "name": "n-crosshair-website",
+  "version": "1.0.2",
+  "private": true,
+  "scripts": {
+    "dev": "http-server . -p 3000 --cors",
+    "test": "node --test netlify/functions/__tests__"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "http-server": "^14.0.0"
+  }
+}

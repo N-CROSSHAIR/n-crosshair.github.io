@@ -1,0 +1,10 @@
+# Never deploy these from the publish directory
+node_modules
+.netlify
+netlify
+*.log
+.agents
+opencode.jsonc
+ADMIN_SETUP.md
+database
+scripts
