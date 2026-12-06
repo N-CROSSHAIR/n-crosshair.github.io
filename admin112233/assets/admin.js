@@ -211,6 +211,7 @@ async function render() {
     else if (v === "downloads") await renderDownloads();
     else if (v === "versions") await renderVersions();
     else if (v === "activity") await renderActivity();
+    else if (v === "notifications") await renderNotifications();
     else if (v === "settings") renderSettings();
   } catch (e) {
     setConn(false);
@@ -509,6 +510,63 @@ async function renderActivity() {
 }
 
 // ---------- Settings ----------
+
+async function renderNotifications() {
+  const el = root();
+  let list = [];
+  try {
+    const data = await api("admin-notifications");
+    list = data.notifications || [];
+  } catch (e) {
+    el.innerHTML = `<div class="card"><div class="empty">Failed to load notifications.</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="card"><table><thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Published</th></tr></thead><tbody>` +
+    list.map(n => `<tr><td>${n.title}</td><td>${n.type}</td><td>${n.status}</td><td>${n.publish_at || "—"}</td></tr>`).join("") +
+    `</tbody></table></div>
+    <div class="card" style="margin-top:16px;">
+      <h3>Create Notification</h3>
+      <form id="notif-form">
+        <label class="field-label">Title</label>
+        <input class="input" id="n-title" required />
+        <label class="field-label">Message</label>
+        <textarea class="input" id="n-msg" required></textarea>
+        <label class="field-label">Type</label>
+        <select class="input" id="n-type">
+          <option value="announcement">Announcement</option>
+          <option value="update">Update</option>
+          <option value="release">Release</option>
+          <option value="notice">Notice</option>
+          <option value="maintenance">Maintenance</option>
+          <option value="warning">Warning</option>
+        </select>
+        <label class="field-label">Status</label>
+        <select class="input" id="n-status">
+          <option value="draft">Draft</option>
+          <option value="published">Published</option>
+        </select>
+        <button class="btn" type="submit" style="margin-top:12px;">Create</button>
+      </form>
+    </div>`;
+  const form = document.getElementById("notif-form");
+  if (form) form.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api("admin-notifications", {
+        method: "POST",
+        body: JSON.stringify({
+          title: document.getElementById("n-title").value,
+          message: document.getElementById("n-msg").value,
+          type: document.getElementById("n-type").value,
+          status: document.getElementById("n-status").value,
+        }),
+      });
+      toast("Notification created.");
+      render();
+    } catch (ex) { toast(ex.message || "Failed", true); }
+  };
+}
+
 function renderSettings() {
   root().innerHTML = `
     <div class="grid cols-2">
