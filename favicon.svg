@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="N CROSSHAIR">
+  <rect width="64" height="64" rx="14" fill="#080808"/>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.16"/>
+  <circle cx="32" cy="32" r="18.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"/>
+  <g stroke="#FFFFFF" stroke-linecap="round" fill="none">
+    <path d="M32 11.5V20" stroke-width="2"/>
+    <path d="M32 44V52.5" stroke-width="2"/>
+    <path d="M11.5 32H20" stroke-width="2"/>
+    <path d="M44 32H52.5" stroke-width="2"/>
+  </g>
+  <circle cx="32" cy="32" r="2.3" fill="#FFFFFF"/>
+  <g fill="#FFFFFF" fill-opacity="0.45">
+    <rect x="30.9" y="24" width="2.2" height="4" rx="1"/>
+    <rect x="30.9" y="36" width="2.2" height="4" rx="1"/>
+    <rect x="24" y="30.9" width="4" height="2.2" rx="1"/>
+    <rect x="36" y="30.9" width="4" height="2.2" rx="1"/>
+  </g>
+</svg>

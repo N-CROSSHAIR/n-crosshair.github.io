@@ -1,0 +1,6 @@
+# N CROSSHAIR — Netlify redirects
+/netlify/*   /404.html   404!
+/privacy   /index.html   200
+/package.json        /404.html   404!
+/package-lock.json   /404.html   404!
+/*   /404.html   404
