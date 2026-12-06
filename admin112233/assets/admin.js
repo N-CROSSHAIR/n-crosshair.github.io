@@ -1,8 +1,15 @@
 // N CROSSHAIR Admin Dashboard — vanilla JS SPA (CSP-safe: no inline handlers).
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const API = "https://iihlwsgtrrdrezgwiafb.supabase.co/functions/v1";
 const SUPABASE_URL = "https://iihlwsgtrrdrezgwiafb.supabase.co";
 const ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpaGx3c2d0cnJkcmV6Z3dpYWZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzA5MTUsImV4cCI6MjExMjE0NjkxNX0.o0yyQ50vQsIYoRK-vGiXUGM2qoIxnc_M2ZTl4VEM2lg";
 const state = { view: "overview", devicesPage: 1, devicesQuery: {}, timer: null };
+let supabase = null;
+function makeClient(persist) {
+  return createClient(SUPABASE_URL, ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storage: persist ? window.localStorage : window.sessionStorage, storageKey: "ncx_admin_session" },
+  });
+}
 
 const $ = (sel) => document.querySelector(sel);
 const root = () => $("#view-root");
@@ -43,9 +50,11 @@ function relTime(iso) {
 }
 
 async function api(path, opts = {}) {
+  const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+  const token = session ? session.access_token : (sessionStorage.getItem("ncx_admin_token") || "");
   const res = await fetch(`${API}/${path}`, {
     credentials: "same-origin",
-    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (sessionStorage.getItem("ncx_admin_token") || ""), "apikey": ANON_KEY },
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "apikey": ANON_KEY },
     ...opts,
   });
   let data = null;
@@ -109,15 +118,26 @@ function showApp() {
 }
 
 async function checkSession() {
-  const token = sessionStorage.getItem("ncx_admin_token");
-  if (!token) { showLogin(); return; }
+  // Determine storage preference from localStorage flag
+  const remember = localStorage.getItem("ncx_remember") === "1";
+  supabase = makeClient(remember);
+  // Show loading
+  $("#login-view").hidden = true;
+  $("#app-view").hidden = true;
+  const loader = document.createElement("div");
+  loader.id = "session-loader";
+  loader.style.cssText = "position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font-family:sans-serif;";
+  loader.textContent = "Restoring session...";
+  document.body.appendChild(loader);
   try {
-    try { await api("admin-auth"); } catch (e) { e.stage = "admin-auth Edge Function"; e.endpoint = API + "/admin-auth"; throw e; }
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) { loader.remove(); showLogin(); return; }
+    try { await api("admin-auth"); } catch (e) { e.stage = "admin-auth Edge Function"; throw e; }
+    loader.remove();
     showApp();
   } catch (e) {
-    if (e.status === 503) {
-      toast("Backend not configured (DATABASE_URL / admin password).", true);
-    }
+    loader.remove();
+    await supabase.auth.signOut();
     showLogin();
   }
 }
@@ -128,43 +148,22 @@ async function doLogin(e) {
   const err = $("#login-error");
   err.hidden = true;
   btn.disabled = true;
-  btn.textContent = "Signing in…";
+  btn.textContent = "Signing in...";
+  const remember = $("#remember") ? $("#remember").checked : false;
+  localStorage.setItem("ncx_remember", remember ? "1" : "0");
+  supabase = makeClient(remember);
   try {
-    const email = $("#email") ? $("#email").value : "";
+    const email = $("#email").value;
     const password = $("#password").value;
-    let res;
-    try {
-      res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "apikey": ANON_KEY },
-      body: JSON.stringify({ email, password }),
-    });
-    } catch (netErr) {
-      const e = new Error(netErr.message || "Failed to fetch");
-      e.name = netErr.name || "TypeError";
-      e.stage = "Supabase Auth request (network/CORS)";
-      e.endpoint = SUPABASE_URL + "/auth/v1/token";
-      e.status = "N/A";
-      throw e;
-    }
-    const data = await res.json();
-    if (!res.ok || !data.access_token) throw new Error(data.error_description || data.msg || "Login failed.");
-    sessionStorage.setItem("ncx_admin_token", data.access_token);
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error || !data.session) throw new Error((error && error.message) || "Login failed.");
+    try { await api("admin-auth"); } catch (e) { e.stage = "admin-auth Edge Function"; throw e; }
     $("#password").value = "";
-    try { await api("admin-auth"); } catch (e) { e.stage = "admin-auth Edge Function"; e.endpoint = API + "/admin-auth"; throw e; }
     showApp();
   } catch (ex) {
-    const stage = ex.stage || "Supabase Auth request";
-    const endpoint = ex.endpoint || (stage.includes("admin-auth") ? API + "/admin-auth" : SUPABASE_URL + "/auth/v1/token");
     const msg = ex.message || "Login failed.";
-    err.textContent = msg === "Failed to fetch" ? "Network/CORS error: could not reach Supabase Auth." : msg;
+    err.textContent = msg;
     err.hidden = false;
-    showDiagnostics([
-      { label: "Stage", value: stage },
-      { label: "Endpoint", value: endpoint },
-      { label: "Error", value: (ex.name || "Error") + ": " + msg },
-      { label: "HTTP Status", value: ex.status || "N/A (network/CORS)" },
-    ]);
   } finally {
     btn.disabled = false;
     btn.textContent = "Sign in";
@@ -172,8 +171,7 @@ async function doLogin(e) {
 }
 
 async function doLogout() {
-  sessionStorage.removeItem("ncx_admin_token");
-  try { await api("admin-auth", { method: "DELETE" }); } catch { /* ignore */ }
+  if (supabase) await supabase.auth.signOut();
   stopAutoRefresh();
   showLogin();
   toast("Signed out.");
