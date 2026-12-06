@@ -362,3 +362,13 @@ p { line-height: 1.6; }
 .view-root{display:flex;flex-direction:column;gap:16px}
 .app{display:flex;min-height:100vh}
 @media(max-width:768px){.sidebar{position:fixed;transform:translateX(-100%);transition:transform .2s;z-index:50}.sidebar.open{transform:translateX(0)}}
+
+.stat-card{background:var(--ncx-card);border:1px solid var(--ncx-border);border-radius:var(--ncx-radius);padding:20px;display:flex;flex-direction:column;gap:8px}
+.stat-card .value{font-size:28px;font-weight:700;color:var(--ncx-text)}
+.stat-card .label{font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--ncx-text-muted)}
+table{width:100%;border-collapse:collapse}
+table th{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ncx-text-muted);padding:10px 12px;text-align:left;border-bottom:1px solid var(--ncx-border)}
+table td{padding:12px;font-size:13px;border-bottom:1px solid var(--ncx-border)}
+table tr:hover{background:rgba(255,255,255,0.02)}
+.empty,.error-state{padding:40px;text-align:center;color:var(--ncx-text-muted);font-size:13px}
+.loading{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--ncx-text-muted)}
