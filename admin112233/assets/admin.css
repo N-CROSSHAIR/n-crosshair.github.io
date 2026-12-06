@@ -349,3 +349,16 @@ p { line-height: 1.6; }
 .btn-block{width:100%}
 .form-error{color:var(--ncx-error);font-size:12px;margin-top:8px}
 .login-foot{text-align:center;margin-top:20px;font-size:11px;color:var(--ncx-text-muted)}
+
+.sidebar{background:var(--ncx-sidebar);border-right:1px solid var(--ncx-border);padding:20px 12px;display:flex;flex-direction:column;gap:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--ncx-radius-sm);color:var(--ncx-text-2);font-size:13px;transition:all .15s;border:1px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--ncx-text)}
+.nav-item.active{background:rgba(34,197,94,0.08);color:var(--ncx-accent);border-color:rgba(34,197,94,0.2)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--ncx-border);background:var(--ncx-bg-2)}
+.topbar h1{font-size:18px;font-weight:600;margin:0}
+.main{flex:1;padding:24px;overflow:auto}
+.card{background:var(--ncx-card);border:1px solid var(--ncx-border);border-radius:var(--ncx-radius);padding:20px}
+.view-root{display:flex;flex-direction:column;gap:16px}
+.app{display:flex;min-height:100vh}
+@media(max-width:768px){.sidebar{position:fixed;transform:translateX(-100%);transition:transform .2s;z-index:50}.sidebar.open{transform:translateX(0)}}
