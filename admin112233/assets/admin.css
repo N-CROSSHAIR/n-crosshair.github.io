@@ -1,3 +1,4 @@
+:root{--ncx-bg:#050505;--ncx-bg-2:#0a0a0a;--ncx-sidebar:#080808;--ncx-card:#101010;--ncx-elevated:#151515;--ncx-text:#fff;--ncx-text-2:#a1a1aa;--ncx-text-muted:#71717a;--ncx-border:rgba(255,255,255,0.08);--ncx-accent:#22c55e;--ncx-success:#22c55e;--ncx-warning:#f59e0b;--ncx-error:#ef4444;--ncx-info:#3b82f6;--ncx-radius:10px;--ncx-radius-sm:6px;--ncx-space:16px}body{background:var(--ncx-bg);color:var(--ncx-text)}
 :root {
   --bg: #000000;
   --panel: #0a0a0a;
@@ -332,3 +333,19 @@ h1,h2,h3,h4 { line-height: 1.2; letter-spacing: -0.01em; }
 label { line-height: 1.4; }
 p { line-height: 1.6; }
 
+
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(60% 60% at 50% 0%,rgba(34,197,94,0.06),transparent 70%),var(--ncx-bg);padding:24px}
+.login-card{width:100%;max-width:420px;background:var(--ncx-card);border:1px solid var(--ncx-border);border-radius:var(--ncx-radius);padding:40px 32px;box-shadow:0 20px 60px -20px rgba(0,0,0,0.8)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.brand-logo{width:40px;height:40px;border-radius:8px}
+.brand-name{display:block;font-weight:700;font-size:16px;letter-spacing:0.05em}
+.brand-sub{display:block;font-size:11px;color:var(--ncx-text-muted);text-transform:uppercase;letter-spacing:0.15em}
+.field-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--ncx-text-2);margin:16px 0 6px}
+.input{width:100%;padding:10px 12px;background:var(--ncx-elevated);border:1px solid var(--ncx-border);border-radius:var(--ncx-radius-sm);color:var(--ncx-text);font-size:14px;transition:border-color .2s}
+.input:focus{outline:none;border-color:var(--ncx-accent)}
+.btn{padding:10px 16px;border-radius:var(--ncx-radius-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--ncx-border);background:var(--ncx-elevated);color:var(--ncx-text);transition:all .2s}
+.btn-primary{background:var(--ncx-accent);color:#000;border-color:var(--ncx-accent)}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-block{width:100%}
+.form-error{color:var(--ncx-error);font-size:12px;margin-top:8px}
+.login-foot{text-align:center;margin-top:20px;font-size:11px;color:var(--ncx-text-muted)}
