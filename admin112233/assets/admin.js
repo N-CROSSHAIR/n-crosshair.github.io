@@ -214,6 +214,7 @@ async function render() {
     else if (v === "versions") await renderVersions();
     else if (v === "activity") await renderActivity();
     else if (v === "notifications") await renderNotifications();
+    else if (v === "releases") await renderReleases();
     else if (v === "settings") renderSettings();
   } catch (e) {
     setConn(false);
@@ -567,6 +568,65 @@ async function renderNotifications() {
       render();
     } catch (ex) { toast(ex.message || "Failed", true); }
   };
+}
+
+
+async function renderReleases() {
+  const el = root();
+  let list = [];
+  try {
+    const data = await api("admin-releases");
+    list = data.releases || [];
+  } catch (e) {
+    el.innerHTML = `<div class="card"><div class="empty">Failed to load releases.</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="card"><table><thead><tr><th>Version</th><th>Title</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody>` +
+    list.map(r => `<tr><td>${r.version}</td><td>${r.title}</td><td>${r.status}</td><td>${r.release_date || "—"}</td><td><button class="btn-sm" data-delrel="${r.id}" data-st="${r.status}">Delete</button></td></tr>`).join("") +
+    `</tbody></table></div>
+    <div class="card" style="margin-top:16px;">
+      <h3>Create Release (Draft)</h3>
+      <form id="rel-form">
+        <label class="field-label">Version</label>
+        <input class="input" id="r-version" required />
+        <label class="field-label">Title</label>
+        <input class="input" id="r-title" required />
+        <label class="field-label">Download URL</label>
+        <input class="input" id="r-url" />
+        <label class="field-label">Notes</label>
+        <textarea class="input" id="r-notes"></textarea>
+        <label class="field-label">Status</label>
+        <select class="input" id="r-status">
+          <option value="draft">Draft</option>
+          <option value="published">Published</option>
+        </select>
+        <button class="btn" type="submit" style="margin-top:12px;">Create</button>
+      </form>
+    </div>`;
+  const form = document.getElementById("rel-form");
+  if (form) form.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api("admin-releases", {
+        method: "POST",
+        body: JSON.stringify({
+          version: document.getElementById("r-version").value,
+          title: document.getElementById("r-title").value,
+          download_url: document.getElementById("r-url").value || null,
+          notes: document.getElementById("r-notes").value || null,
+          status: document.getElementById("r-status").value,
+          release_date: new Date().toISOString(),
+        }),
+      });
+      toast("Release created.");
+      render();
+    } catch (ex) { toast(ex.message || "Failed", true); }
+  };
+  el.querySelectorAll("[data-delrel]").forEach(b => b.onclick = async () => {
+    if (!confirm("Delete this draft release?")) return;
+    try { await api("admin-releases?id=" + b.dataset.delrel, { method: "DELETE" }); toast("Deleted."); render(); }
+    catch (e) { toast(e.message || "Failed", true); }
+  });
 }
 
 function renderSettings() {
