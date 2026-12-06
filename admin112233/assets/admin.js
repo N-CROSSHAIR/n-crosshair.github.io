@@ -110,7 +110,7 @@ async function checkSession() {
   const token = sessionStorage.getItem("ncx_admin_token");
   if (!token) { showLogin(); return; }
   try {
-    try { await api("admin-auth"); } catch (e) { e.stage = "admin-auth Edge Function"; throw e; }
+    try { await api("admin-auth"); } catch (e) { e.stage = "admin-auth Edge Function"; e.endpoint = API + "/admin-auth"; throw e; }
     showApp();
   } catch (e) {
     if (e.status === 503) {
@@ -141,6 +141,7 @@ async function doLogin(e) {
       const e = new Error(netErr.message || "Failed to fetch");
       e.name = netErr.name || "TypeError";
       e.stage = "Supabase Auth request (network/CORS)";
+      e.endpoint = SUPABASE_URL + "/auth/v1/token";
       e.status = "N/A";
       throw e;
     }
@@ -148,16 +149,17 @@ async function doLogin(e) {
     if (!res.ok || !data.access_token) throw new Error(data.error_description || data.msg || "Login failed.");
     sessionStorage.setItem("ncx_admin_token", data.access_token);
     $("#password").value = "";
-    try { await api("admin-auth"); } catch (e) { e.stage = "admin-auth Edge Function"; throw e; }
+    try { await api("admin-auth"); } catch (e) { e.stage = "admin-auth Edge Function"; e.endpoint = API + "/admin-auth"; throw e; }
     showApp();
   } catch (ex) {
     const stage = ex.stage || "Supabase Auth request";
+    const endpoint = ex.endpoint || (stage.includes("admin-auth") ? API + "/admin-auth" : SUPABASE_URL + "/auth/v1/token");
     const msg = ex.message || "Login failed.";
     err.textContent = msg === "Failed to fetch" ? "Network/CORS error: could not reach Supabase Auth." : msg;
     err.hidden = false;
     showDiagnostics([
       { label: "Stage", value: stage },
-      { label: "Endpoint", value: stage.includes("admin-auth") ? API + "/admin-auth" : SUPABASE_URL + "/auth/v1/token" },
+      { label: "Endpoint", value: endpoint },
       { label: "Error", value: (ex.name || "Error") + ": " + msg },
       { label: "HTTP Status", value: ex.status || "N/A (network/CORS)" },
     ]);
