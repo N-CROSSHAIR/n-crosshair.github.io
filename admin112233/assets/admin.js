@@ -75,6 +75,26 @@ function setConn(online) {
 }
 
 // ---------- Auth ----------
+
+function showDiagnostics(details) {
+  let box = document.getElementById("login-diagnostics");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "login-diagnostics";
+    box.style.cssText = "margin-top:12px;padding:10px;border:1px solid #333;border-radius:8px;font-size:12px;color:#aaa;word-break:break-all;";
+    const err = document.getElementById("login-error");
+    if (err) err.after(box);
+  }
+  box.innerHTML = "<strong>Technical Details</strong><br>" + details.map(d => d.label + ": " + d.value).join("<br>") +
+    '<br><button id="copy-diag" style="margin-top:8px;padding:4px 8px;cursor:pointer;">Copy Diagnostics</button>';
+  const btn = document.getElementById("copy-diag");
+  if (btn) btn.onclick = () => {
+    navigator.clipboard.writeText(details.map(d => d.label + ": " + d.value).join("\n"));
+    btn.textContent = "Copied!";
+    setTimeout(() => btn.textContent = "Copy Diagnostics", 2000);
+  };
+}
+
 function showLogin() {
   $("#app-view").hidden = true;
   $("#login-view").hidden = false;
@@ -90,7 +110,7 @@ async function checkSession() {
   const token = sessionStorage.getItem("ncx_admin_token");
   if (!token) { showLogin(); return; }
   try {
-    await api("admin-auth");
+    try { await api("admin-auth"); } catch (e) { e.stage = "admin-auth Edge Function"; throw e; }
     showApp();
   } catch (e) {
     if (e.status === 503) {
@@ -110,20 +130,37 @@ async function doLogin(e) {
   try {
     const email = $("#email") ? $("#email").value : "";
     const password = $("#password").value;
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    let res;
+    try {
+      res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": ANON_KEY },
       body: JSON.stringify({ email, password }),
     });
+    } catch (netErr) {
+      const e = new Error(netErr.message || "Failed to fetch");
+      e.name = netErr.name || "TypeError";
+      e.stage = "Supabase Auth request (network/CORS)";
+      e.status = "N/A";
+      throw e;
+    }
     const data = await res.json();
     if (!res.ok || !data.access_token) throw new Error(data.error_description || data.msg || "Login failed.");
     sessionStorage.setItem("ncx_admin_token", data.access_token);
     $("#password").value = "";
-    await api("admin-auth");
+    try { await api("admin-auth"); } catch (e) { e.stage = "admin-auth Edge Function"; throw e; }
     showApp();
   } catch (ex) {
-    err.textContent = ex.message || "Login failed.";
+    const stage = ex.stage || "Supabase Auth request";
+    const msg = ex.message || "Login failed.";
+    err.textContent = msg === "Failed to fetch" ? "Network/CORS error: could not reach Supabase Auth." : msg;
     err.hidden = false;
+    showDiagnostics([
+      { label: "Stage", value: stage },
+      { label: "Endpoint", value: SUPABASE_URL + "/auth/v1/token" },
+      { label: "Error", value: (ex.name || "Error") + ": " + msg },
+      { label: "HTTP Status", value: ex.status || "N/A (network/CORS)" },
+    ]);
   } finally {
     btn.disabled = false;
     btn.textContent = "Sign in";
