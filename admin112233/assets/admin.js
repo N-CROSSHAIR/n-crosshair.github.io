@@ -93,6 +93,8 @@ function showDiagnostics(details) {
     btn.textContent = "Copied!";
     setTimeout(() => btn.textContent = "Copy Diagnostics", 2000);
   };
+  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ if(!confirm("Delete?"))return; try{ await api("admin-notifications?id="+b.dataset.del,{method:"DELETE"}); toast("Deleted."); render(); }catch(e){toast(e.message||"Failed",true);} });
+  el.querySelectorAll("[data-tog]").forEach(b=>b.onclick=async()=>{ const ns=b.dataset.st==="published"?"draft":"published"; try{ await api("admin-notifications",{method:"PATCH",body:JSON.stringify({id:b.dataset.tog,status:ns})}); toast("Updated."); render(); }catch(e){toast(e.message||"Failed",true);} });
 }
 
 function showLogin() {
@@ -522,7 +524,7 @@ async function renderNotifications() {
     return;
   }
   el.innerHTML = `<div class="card"><table><thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Published</th></tr></thead><tbody>` +
-    list.map(n => `<tr><td>${n.title}</td><td>${n.type}</td><td>${n.status}</td><td>${n.publish_at || "—"}</td></tr>`).join("") +
+    list.map(n => `<tr><td>${n.title}</td><td>${n.type}</td><td>${n.status}</td><td>${n.publish_at || "—"}</td><td><button class="btn-sm" data-del="${n.id}">Delete</button> <button class="btn-sm" data-tog="${n.id}" data-st="${n.status}">${n.status==="published"?"Unpublish":"Publish"}</button></td></tr>`).join("") +
     `</tbody></table></div>
     <div class="card" style="margin-top:16px;">
       <h3>Create Notification</h3>
