@@ -1,8 +1,8 @@
-version: 1.0.2
+version: 1.0.3
 files:
-  - url: "https://github.com/N-CROSSHAIR/n-crosshair.github.io/releases/download/v1.0.2/N.CROSSHAIR.Setup.exe"
-    sha512: "f070fc482517c6362ccae98a72b3372dc75c72b91061877df9e36b3734efd149e87"
-    sha2: "01b8731209f169184303fa4ec952323173d77da57f9af75e19ef31758881c429"
-    size: 121489423
-releaseName: "v1.0.2"
-releaseNotes: "N CROSSHAIR v1.0.2 — automatic update checking on startup, automatic background downloads with progress, SHA-512 verification, safe Restart & Install, improved update error handling and retry, and an installer update safety guard."
+  - url: "https://github.com/N-CROSSHAIR/n-crosshair.github.io/releases/download/v1.0.3/N.CROSSHAIR.Setup.exe"
+    sha512: "443728F334ABC53B88AD14184098D758AF530CC011769AFFDE8A25D2A3FD17171F5EB72EB9C5FC9942592C712C10E268F428B8E1C10AC665C9CD62879F34FC1B"
+    sha2: "783934170B646C6F9B787B4313C357B19CFCCD5B55721381F51BA1E94637C935"
+    size: 250056704
+releaseName: "v1.0.3"
+releaseNotes: "Fixed Electron main-process startup crash. Fixed duplicate setupAutoUpdater() definitions. Fixed missing closing brace and JavaScript syntax errors. Removed the broken electron-updater dependency and references. Restored the original N CROSSHAIR custom installer GUI. Improved installation and application startup reliability. Preserved existing application features and user settings."
