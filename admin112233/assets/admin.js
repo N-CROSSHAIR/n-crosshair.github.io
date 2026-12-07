@@ -212,7 +212,6 @@ async function render() {
     else if (v === "versions") await renderVersions();
     else if (v === "activity") await renderActivity();
     else if (v === "notifications") await renderNotifications();
-    else if (v === "releases") await renderReleases();
     else if (v === "settings") renderSettings();
   } catch (e) {
     setConn(false);
