@@ -5,4 +5,5 @@ files:
     sha2: "783934170B646C6F9B787B4313C357B19CFCCD5B55721381F51BA1E94637C935"
     size: 250056704
 releaseName: "v1.0.3"
+releaseDate: "2026-12-07"
 releaseNotes: "Fixed Electron main-process startup crash. Fixed duplicate setupAutoUpdater() definitions. Fixed missing closing brace and JavaScript syntax errors. Removed the broken electron-updater dependency and references. Restored the original N CROSSHAIR custom installer GUI. Improved installation and application startup reliability. Preserved existing application features and user settings."
