@@ -1,9 +1,9 @@
 {
-  "version": "1.0.4",
-  "url": "https://github.com/N-CROSSHAIR/n-crosshair.github.io/releases/download/v1.0.4/N.CROSSHAIR.Setup.exe",
-  "sha256": "609f23850f36c3bc844d7cd41da0b645f7de708122bf234363549f3421439a5c",
-  "size": 221004890,
-  "releaseName": "v1.0.4",
-  "releaseDate": "2026-12-15",
-  "releaseNotes": "Version 1.0.4 introduces Gaming Mode with real Windows display controls, resolution and gamma adjustments, supported GPU scaling options, improved sidebar navigation and stability improvements."
+    "version":  "1.0.4",
+    "releaseNotes":  "Version 1.0.4 introduces Gaming Mode with real Windows display controls, resolution and gamma adjustments, supported GPU scaling options, improved sidebar navigation and stability improvements.",
+    "releaseName":  "v1.0.4",
+    "sha256":  "1a364ecee420a7d3b637bf318eb3ca4b7d989dc128dead16b8b12a72784c4602",
+    "releaseDate":  "2026-12-16",
+    "url":  "https://github.com/N-CROSSHAIR/n-crosshair.github.io/releases/download/v1.0.4/N.CROSSHAIR.Setup.exe",
+    "size":  121529754
 }
